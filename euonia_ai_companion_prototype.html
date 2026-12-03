@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euonia AI Companion — Prototype</title>
+<style>
+:root{--green:#17463e;--green2:#267b5b;--mint:#e7f3ec;--ink:#20312d;--muted:#687873;--line:#e1e9e5;--bg:#f4f7f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:#fff;padding:24px max(20px,calc((100% - 980px)/2));}
+.brand{font-size:24px;font-weight:800;letter-spacing:.04em}.tag{color:#d3e7de;font-size:13px}
+.hero{max-width:980px;margin:0 auto;padding:22px 20px 4px}.hero h1{font-size:clamp(25px,4vw,36px);margin:0 0 5px}.hero p{color:var(--muted);margin:0}
+main{max-width:980px;margin:18px auto 50px;padding:0 20px;display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 20px #173f3a0a}
+h2{font-size:18px;margin:0 0 12px}.sub{color:var(--muted);font-size:13px;margin-top:-7px}
+.moods{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 20px}.mood{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;cursor:pointer;font:inherit}.mood b{display:block;font-size:23px}.mood.active{background:var(--mint);border:2px solid var(--green2);padding:11px 7px}
+.chat{background:#f7faf8;border:1px solid var(--line);border-radius:14px;padding:13px;min-height:220px;display:flex;flex-direction:column;gap:10px}
+.bubble{padding:11px 13px;border-radius:13px;max-width:90%;font-size:14px}.ai{background:white;border:1px solid var(--line);align-self:flex-start}.user{background:#dff0e6;align-self:flex-end}
+textarea{width:100%;resize:vertical;min-height:76px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin-top:10px}
+button{border:0;border-radius:11px;background:var(--green);color:#fff;padding:11px 15px;font:600 14px inherit;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:white;color:var(--green);border:1px solid var(--line)}.full{width:100%;margin-top:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{font-size:11px;color:#17613f;background:#e5f3ea;border-radius:99px;padding:5px 9px;font-weight:700}
+.progress{height:8px;background:#e8eeea;border-radius:20px;overflow:hidden;margin:12px 0 5px}.progress span{display:block;width:68%;height:100%;background:var(--green2);transition:width .3s}.progress.done span{width:100%}
+.card{background:#f7faf8;border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:12px}.card p{margin:5px 0;color:var(--muted);font-size:13px}
+label{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--muted);margin:14px 0}.status{font-size:12px;color:var(--muted)}.notice{background:#f1f5f2;border-radius:12px;padding:12px;font-size:12px;color:var(--muted);margin-top:15px}
+.hidden{display:none}.result{border:1px solid #b9ddc8;background:#eaf5ee;border-radius:14px;padding:14px;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:720px){main{grid-template-columns:1fr}.hero{padding-top:18px}.panel{padding:16px}}
+.typing{display:flex;gap:4px;padding:13px 14px}.typing i{width:7px;height:7px;border-radius:50%;background:#9bb0a9;animation:tb 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes tb{50%{transform:translateY(-4px);opacity:.5}}.bubble.sys{background:transparent;border:1px dashed var(--line);color:var(--muted);font-size:12px;align-self:center;text-align:center}@media(prefers-reduced-motion:reduce){.typing i{animation:none}}
+.mv{display:block;margin-top:6px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#7b8f89;font-weight:700}.nolabels .mv{display:none}
+</style>
+</head>
+<body>
+<header><div class="brand">euonia</div><div class="tag">Because healing starts with a connection.</div></header>
+<section class="hero"><h1>You don't have to face it alone.</h1><p>A safe space to express yourself while your human Peer Buddy is being matched.</p></section>
+<main>
+<section class="panel">
+ <div class="row"><h2>1. Your emotional check-in</h2><span class="pill">ANONYMOUS</span></div>
+ <p class="sub">How are you feeling today?</p>
+ <div class="moods" id="moods">
+  <button class="mood active" data-mood="Overwhelmed"><b>😔</b>Overwhelmed</button><button class="mood" data-mood="Anxious"><b>😟</b>Anxious</button><button class="mood" data-mood="Lonely"><b>🥺</b>Lonely</button><button class="mood" data-mood="Sad"><b>😢</b>Sad</button><button class="mood" data-mood="Stressed"><b>😣</b>Stressed</button><button class="mood" data-mood="Happy"><b>😊</b>Happy</button>
+ </div>
+ <h2>2. Talk to your AI Companion</h2><p class="sub">I'm an AI assistant, not a human listener. I can listen while we find your Peer Buddy.</p>
+ <div class="chat" id="chat"><div class="bubble ai">Hi, I'm your AI Companion 🌿 You don't have to say it perfectly. Tell me whatever is on your mind, in English or Hinglish, and I'll be right here while your Peer Buddy is being matched.</div></div>
+ <textarea id="message" placeholder="Type what's on your mind... (English or Hinglish)"></textarea>
+ <div class="row" style="margin-top:8px"><span class="status"><label style="margin:0;display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="lbl" checked> Show framework labels</label> · Simulated, rule-based replies</span><button id="send">Send message ↗</button></div>
+ <div class="card"><div class="row"><strong>Need a moment to relax?</strong><span>🌿</span></div><p>Try a short, optional breathing exercise while you wait.</p><button class="secondary" id="breath">Start breathing exercise</button><div id="breathText" class="hidden" style="margin-top:12px;font-weight:700;color:var(--green2)">Breathe in for 4 seconds · Hold gently for 2 · Breathe out for 6. Repeat at your own pace.</div></div>
+</section>
+<aside class="panel">
+ <h2>3. Your human Peer Buddy</h2><p class="sub">AI is a bridge to human support, not a replacement.</p>
+ <div class="card"><div class="row"><strong>Finding your Peer Buddy</strong><span class="pill" id="matchPill">MATCHING</span></div><div class="progress" id="progress"><span></span></div><p id="matchStatus">Illustrative matching progress — not live queue data.</p></div>
+ <label><input type="checkbox" id="consent"> I consent to sharing a short conversation summary with my human Peer Buddy when connected.</label>
+ <button class="full" id="connect" disabled>Simulate Peer Buddy connection →</button>
+ <div id="handover" class="result hidden"><strong>✓ Peer Buddy connected!</strong><p style="font-size:13px">Your listener is ready to continue the conversation.</p><div class="card" style="background:white"><strong>Conversation summary</strong><p id="summary">Mood: Overwhelmed</p><p id="summaryMsg">No message shared yet.</p><span class="pill">CONSENT PROVIDED</span></div><p style="font-size:13px;color:var(--ink)">Peer Buddy: “Hi! I'm here to listen. You can take your time. What would you like to talk about?”</p><button class="secondary full" id="reset">Restart prototype</button></div>
+ <div class="notice" style="background:#eaf5ee"><strong>How the AI replies</strong><br>Every reply follows three moves: an <b>emotional reaction</b>, an <b>interpretation</b> that reflects what you said, and a gentle <b>exploration</b>. It listens without judging, gives no advice, and lets you choose how much to share. Based on Elliott et al. (2018), Itzchakov et al. (2018) and Sharma et al. (2023).</div>
+ <div class="notice"><strong>Privacy & safety</strong><br>AI is clearly identified. Conversation sharing requires your consent. This concept does not diagnose conditions or provide emergency services. In a real deployment, urgent-risk situations must follow a human-led safety escalation process.</div>
+</aside>
+</main>
+<footer>EUONIA AI COMPANION · Concept prototype · No live AI, listener, or backend connection</footer>
+<script>
+// ENGINE START
+let mood='Overwhelmed';
+const S={turn:0,topics:[]};
+const HI=/\b(hai|hain|hoon|nahi|nahin|nhi|kya|kyun|kaise|mujhe|mera|meri|mere|bahut|bohot|kuch|yaar|thoda|raha|rahi|rahe|lekin|mein|bas|abhi|toh|samajh|baat|dost|neend|thak|akela|akeli|padhai|ghar|paise|naukri|tension|lag)\b/gi;
+const CR=/\b(suicide|suicidal|kill myself|end my life|want to die|hurt myself|self.?harm|marna chahta|marna chahti|mar jana|mar jaana|jeena nahi|jaan de)\b/i;
+const ENN={studies:"studies",work:"work",family:"things at home",relationships:"your relationships",tiredness:"being so tired",money:"the money worries",loneliness:"feeling alone"};
+const TOP=[["studies","padhai",/\b(exam|exams|study|studies|studying|marks|result|results|college|assignment|grades?|padhai|pariksha|backlog|school)\b/i],
+["work","kaam",/\b(job|work|boss|office|interview|career|naukri|kaam|manager|deadline|internship)\b/i],
+["family","ghar",/\b(family|mom|dad|mother|father|parents|sister|brother|ghar|papa|mummy|maa|behen)\b/i],
+["relationships","rishton",/\b(friend|friends|dost|relationship|breakup|girlfriend|boyfriend|partner|crush|pyaar|rishta)\b/i],
+["tiredness","thakaan",/\b(tired|exhausted|drained|sleep|insomnia|neend|thak|thaka|thakaan)\b/i],
+["money","paison",/\b(money|loan|salary|fees|debt|paisa|paise|emi|rent)\b/i],
+["loneliness","akelapan",/\b(alone|lonely|akela|akeli|akelapan|nobody)\b/i]];
+const OPEN={
+Overwhelmed:["Thank you for telling me. When everything piles up, it can feel like too much, and that's okay. You don't have to sort it all out right now.","Bataane ke liye shukriya. Jab sab kuch ek saath aa jaata hai toh bhaari lagna normal hai. Abhi sab kuch sulajhana zaroori nahi hai."],
+Anxious:["I'm really glad you reached out. That restless, worried feeling is exhausting, and you don't have to hold it alone right now.","Achha kiya jo aapne yahan baat ki. Ye bechaini aur chinta thaka deti hai, aur abhi aapko ise akele nahi uthana hai."],
+Lonely:["I'm here with you. Feeling lonely really hurts, and it takes courage to reach out like this.","Main yahin hoon aapke saath. Akelapan chubhta hai, aur aise baat karne ke liye himmat chahiye hoti hai."],
+Sad:["I'm sorry it's been so heavy. You don't need the right words, just say whatever comes. I'm listening.","Mujhe dukh hai ki itna bhaari lag raha hai. Sahi shabd dhoondhne ki zaroorat nahi, jo dil mein hai bol dijiye. Main yahin hoon aur aapki poori baat sunne ke liye hoon."],
+Stressed:["That's a lot to carry. Let's go slowly, one thing at a time. You're already doing something good for yourself by showing up.","Bahut kuch sambhalna pad raha hai. Chaliye aaram se, ek-ek cheez karke. Yahan aana bhi apne aap mein ek achha kadam hai."],
+Happy:["That's lovely to hear! I'd love to know what's been making today feel good.","Ye sunkar bahut achha laga! Batayiye, aaj kya cheez achha feel kara rahi hai?"]};
+const ASK=["What's been on your mind the most?","Sabse zyada kya baat mann mein chal rahi hai?"];
+const THX=["Thank you for trusting me with that. What you feel is real, and so many people feel this way too. You're not weak or wrong for feeling it.","Ye sab share karne ke liye shukriya. Aap jo mehsoos kar rahe hain wo sach hai, aur bahut se log aisa mehsoos karte hain. Isme aap kamzor ya galat nahi hain."];
+const SOFT=["Would you like to tell me a little more, or take a slow breath together for a moment?","Aur kuch batana chahenge, ya thodi der saath mein ek gehri saans lein?"];
+const H2=["That's wonderful. Moments like this are worth holding on to.","Bahut achha hai. Aise pal sambhal kar rakhne layak hote hain."];
+const H2b=["Anything else you'd like to share while we find your Peer Buddy?","Aur kuch batana chahein toh bataiye, jab tak hum aapke Peer Buddy ko dhoondh rahe hain."];
+const SETTLE=["I'm still right here, and you're doing really well. Your Peer Buddy will be with you very soon and will listen with full attention. There's no hurry to say more.","Main yahin hoon, aur aap bahut achha kar rahe hain. Aapke Peer Buddy jald hi aapke saath honge aur poore dhyaan se sunenge. Aur kuch kehne ki koi jaldi nahi hai."];
+const CRISIS=[["I'm really glad you told me, and I'm so sorry you're carrying this much pain. You matter, and you deserve support from a real person right now.","Please talk to someone you trust, or call Tele-MANAS on 14416 (free, 24x7). If you're in immediate danger, call 112. A human Peer Buddy is being brought in as fast as possible."],
+["Aapne bataya, achha kiya, aur mujhe bahut dukh hai ki aap itna dard sah rahe hain. Aap maayne rakhte hain, aur abhi aapko kisi insaan ka saath milna chahiye.","Kripya kisi apne se baat kijiye, ya Tele-MANAS 14416 par call kijiye (free, 24x7). Agar turant khatra ho toh 112 dial kijiye. Ek human Peer Buddy ko jaldi se jodne ki koshish ki ja rahi hai."]];
+const CNOTE="Prototype note: in the real service, a message like this would trigger our human-led safety escalation.";
+const FLIP=[[/\bI'll\b/gi,"you'll"],[/\bI've\b/gi,"you've"],[/\bI'm\b/gi,"you're"],[/\bI\b/gi,"you"],[/\bmyself\b/gi,"yourself"],[/\bmy\b/gi,"your"],[/\bme\b/gi,"you"]];
+const P=(t,m)=>({t:t,m:m});
+function snip(t){
+ const m=t.match(/\b(i (?:just |really |always )?feel|i'm feeling|i am feeling|i'm|i am|i keep)\s+([^.!?,\n]{3,60})/i);if(!m)return"";
+ let x=m[2].split(/\s+(?:and|but|because|so)\s+/i)[0].trim();if(x.length<3||x.length>45)return"";
+ FLIP.forEach(f=>{x=x.replace(f[0],f[1])});
+ return(/^i keep/i.test(m[1])?"you keep":/feel/i.test(m[1])?"you're feeling":"you're")+" "+x}
+function respond(t){
+ t=t.replace(/[’‘]/g,"'");S.turn++;S.lang=((t.match(HI)||[]).length>=2||/[\u0900-\u097F]/.test(t))?'hi':(S.lang||'en');
+ const i=S.lang=='hi'?1:0;
+ if(CR.test(t))return{parts:CRISIS[i].map(x=>P(x,"Safety")),note:CNOTE};
+ const found=TOP.filter(x=>x[2].test(t));found.forEach(x=>{if(!S.topics.includes(x[0]))S.topics.push(x[0])});
+ const f=found[0],sn=i?"":snip(t);
+ const ref=sn?"So it sounds like "+sn+". ":(f?(i?"Is sab mein "+f[1]+" ki wajah se bhaari lagna bilkul natural hai. ":"It makes sense that all of this is weighing on you, especially "+ENN[f[0]]+". "):"");
+ const chk=ref?(i?"Kya maine sahi samjha? ":"Did I get that right? "):"";
+ const happy=mood=='Happy';
+ if(S.turn==1)return{parts:happy?[P(OPEN.Happy[i],"Emotional reaction")]:[P(OPEN[mood][i],"Emotional reaction"),P(ref+ASK[i],ref?"Interpretation + Exploration":"Exploration")]};
+ if(S.turn==2)return{parts:happy?[P(H2[i],"Emotional reaction"),P(H2b[i],"Exploration")]:[P(THX[i],"Validation"),P(ref+chk+SOFT[i],ref?"Interpretation + Check + Autonomy":"Autonomy")]};
+ return{parts:[P(SETTLE[i],"Autonomy + Reassurance")]};
+}
+// ENGINE END
+document.querySelectorAll('.mood').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.mood').forEach(x=>x.classList.remove('active'));b.classList.add('active');mood=b.dataset.mood;}));
+const chat=document.getElementById('chat'),msg=document.getElementById('message');
+function addBubble(text,cls,mv){let d=document.createElement('div');d.className='bubble '+cls;d.textContent=text;if(mv){const l=document.createElement('span');l.className='mv';l.textContent=mv;d.appendChild(l)}chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+let busy=false;const sendBtn=document.getElementById('send');
+function typing(){const d=document.createElement('div');d.className='bubble ai typing';d.innerHTML='<i></i><i></i><i></i>';chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function say(parts,i,done){if(i>=parts.length){done();return}const tp=typing();setTimeout(()=>{tp.remove();addBubble(parts[i].t,'ai',parts[i].m);say(parts,i+1,done)},700+Math.min(parts[i].t.length*8,900))}
+function send(){if(busy)return;const t=msg.value.trim();if(!t)return;addBubble(t,'user');msg.value='';busy=true;sendBtn.disabled=true;const r=respond(t);say(r.parts,0,()=>{if(r.note)addBubble(r.note,'sys');busy=false;sendBtn.disabled=false})}
+sendBtn.onclick=send;document.getElementById('lbl').onchange=e=>chat.classList.toggle('nolabels',!e.target.checked);msg.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+document.getElementById('breath').onclick=()=>{let el=document.getElementById('breathText');el.classList.toggle('hidden');document.getElementById('breath').textContent=el.classList.contains('hidden')?'Start breathing exercise':'Hide breathing exercise'};
+document.getElementById('consent').onchange=e=>document.getElementById('connect').disabled=!e.target.checked;
+document.getElementById('connect').onclick=()=>{document.getElementById('handover').classList.remove('hidden');document.getElementById('progress').classList.add('done');document.getElementById('matchPill').textContent='CONNECTED';document.getElementById('matchStatus').textContent='Illustrative handover completed.';document.getElementById('summary').textContent='Mood: '+mood+(S.topics.length?' · Themes: '+S.topics.join(', '):'');document.getElementById('summaryMsg').textContent=S.turn?'User shared '+S.turn+' message'+(S.turn>1?'s':'')+' with the AI Companion; summary can be reviewed with the user.':'No message shared yet.';document.getElementById('connect').classList.add('hidden')};
+document.getElementById('reset').onclick=()=>{location.reload()};
+</script>
+</body></html>
